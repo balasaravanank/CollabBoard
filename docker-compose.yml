@@ -1,0 +1,21 @@
+# Run the whole stack on one machine:  docker compose up --build
+# Open http://localhost:8080
+#
+# For a server other people reach, set the public relay address first:
+#   VITE_SIGNALING_URL=wss://signal.example.com docker compose up --build -d
+services:
+  web:
+    build:
+      context: .
+      args:
+        VITE_SIGNALING_URL: ${VITE_SIGNALING_URL:-ws://localhost:4444}
+        VITE_ICE_SERVERS: ${VITE_ICE_SERVERS:-}
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+
+  signaling:
+    build: ./server
+    ports:
+      - "4444:4444"
+    restart: unless-stopped

@@ -1,0 +1,10 @@
+{
+  "name": "collabboard-signaling",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "main": "signaling.mjs",
+  "scripts": { "start": "node signaling.mjs" },
+  "dependencies": { "ws": "^8.18.0" }
+}
