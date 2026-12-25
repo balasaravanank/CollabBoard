@@ -1,0 +1,11 @@
+**/node_modules
+**/dist
+.env
+.env.*
+.git
+data
+models
+e2e
+docs
+deploy
+*.log
