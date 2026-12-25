@@ -1,0 +1,74 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: collabboard-room
+  namespace: collabboard
+  labels: { app: collabboard-room }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: collabboard-room }
+  template:
+    metadata:
+      labels: { app: collabboard-room }
+    spec:
+      containers:
+        - name: room
+          image: collabboard-room:2.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8091
+          env:
+            - name: PORT
+              value: "8091"
+            - name: DATA_DIR
+              value: /data
+            - name: BODY_LIMIT_KB
+              value: "256"
+            - name: JOB_RATE_PER_MINUTE
+              value: "6"
+            - name: BOARD_URL
+              valueFrom: { configMapKeyRef: { name: collabboard-config, key: BOARD_URL } }
+            - name: INFERENCE_URL
+              valueFrom: { configMapKeyRef: { name: collabboard-config, key: INFERENCE_URL } }
+          volumeMounts:
+            - name: room-data
+              mountPath: /data
+          readinessProbe:
+            httpGet: { path: /health, port: 8091 }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /health, port: 8091 }
+            initialDelaySeconds: 20
+            periodSeconds: 30
+          resources:
+            requests: { cpu: "200m", memory: "256Mi" }
+            limits: { cpu: "1000m", memory: "1Gi" }
+      volumes:
+        - name: room-data
+          persistentVolumeClaim:
+            claimName: collabboard-room-data
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: collabboard-room-data
+  namespace: collabboard
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: collabboard-room
+  namespace: collabboard
+spec:
+  type: ClusterIP
+  selector: { app: collabboard-room }
+  ports:
+    - port: 8091
+      targetPort: 8091

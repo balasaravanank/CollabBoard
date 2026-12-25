@@ -1,0 +1,11 @@
+# Optional: a local ingress file instead of the dashboard-managed token flow. See README.md here.
+#
+# One hostname. The web container passes /api, /room and /signal on, and they have to share its name for
+# the session cookie to reach them.
+tunnel: REPLACE_WITH_TUNNEL_ID
+credentials-file: /etc/cloudflared/REPLACE_WITH_TUNNEL_ID.json
+
+ingress:
+  - hostname: board.example.com
+    service: http://127.0.0.1:7400
+  - service: http_status:404

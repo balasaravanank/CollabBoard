@@ -1,0 +1,7 @@
+# Everything here lives in its own namespace, so nothing can collide with what is already on the box.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: collabboard
+  labels:
+    app.kubernetes.io/part-of: collabboard

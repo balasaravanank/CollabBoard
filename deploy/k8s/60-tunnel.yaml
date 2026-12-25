@@ -1,0 +1,25 @@
+# cloudflared in the cluster, so the way in is the same as with compose.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: collabboard-cloudflared
+  namespace: collabboard
+  labels: { app: collabboard-cloudflared }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: collabboard-cloudflared }
+  template:
+    metadata:
+      labels: { app: collabboard-cloudflared }
+    spec:
+      containers:
+        - name: cloudflared
+          image: cloudflare/cloudflared:latest
+          args: ["tunnel", "--no-autoupdate", "run"]
+          env:
+            - name: TUNNEL_TOKEN
+              valueFrom: { secretKeyRef: { name: collabboard-secrets, key: CLOUDFLARE_TUNNEL_TOKEN } }
+          resources:
+            requests: { cpu: "20m", memory: "64Mi" }
+            limits: { cpu: "250m", memory: "128Mi" }

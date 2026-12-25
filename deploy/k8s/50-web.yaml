@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: collabboard-web
+  namespace: collabboard
+  labels: { app: collabboard-web }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: collabboard-web }
+  template:
+    metadata:
+      labels: { app: collabboard-web }
+    spec:
+      containers:
+        - name: web
+          image: collabboard-web:2.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+          env:
+            # The container writes /config.js from these at start-up, so a hostname change is a
+            # restart, not a rebuild.
+            - name: ROOM_URL
+              valueFrom: { configMapKeyRef: { name: collabboard-config, key: ROOM_PUBLIC_URL } }
+            - name: BOARD_URL
+              valueFrom: { configMapKeyRef: { name: collabboard-config, key: BOARD_PUBLIC_URL } }
+          readinessProbe:
+            httpGet: { path: /config.js, port: 80 }
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          resources:
+            requests: { cpu: "50m", memory: "64Mi" }
+            limits: { cpu: "500m", memory: "256Mi" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: collabboard-web
+  namespace: collabboard
+spec:
+  # ClusterIP by default: reach it through the tunnel or your own ingress, not by publishing a port
+  # on the box. If you want a node port instead, change type to NodePort and set nodePort below to a
+  # value from 30000-32767 that nothing else on this box already uses.
+  type: ClusterIP
+  selector: { app: collabboard-web }
+  ports:
+    - port: 80
+      targetPort: 80

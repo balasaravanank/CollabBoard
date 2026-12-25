@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: collabboard-board
+  namespace: collabboard
+  labels: { app: collabboard-board }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: collabboard-board }
+  template:
+    metadata:
+      labels: { app: collabboard-board }
+    spec:
+      containers:
+        - name: board
+          image: collabboard-board:2.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8092
+          env:
+            - name: PORT
+              value: "8092"
+          readinessProbe:
+            httpGet: { path: /health, port: 8092 }
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /health, port: 8092 }
+            initialDelaySeconds: 15
+            periodSeconds: 30
+          resources:
+            requests: { cpu: "100m", memory: "128Mi" }
+            limits: { cpu: "1000m", memory: "512Mi" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: collabboard-board
+  namespace: collabboard
+spec:
+  type: ClusterIP
+  selector: { app: collabboard-board }
+  ports:
+    - port: 8092
+      targetPort: 8092

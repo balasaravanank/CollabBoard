@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: collabboard-config
+  namespace: collabboard
+data:
+  # Inside the cluster the services talk to each other by service name on their own ports.
+  BOARD_URL: "http://collabboard-board:8092"
+  INFERENCE_URL: "http://collabboard-inference:8080"
+  ROOM_URL: "ws://collabboard-room:8091"
+  # What the browser is told. Set these to the hostnames your ingress or tunnel serves.
+  WEB_PUBLIC_URL: "https://board.example.com"
+  ROOM_PUBLIC_URL: "https://room.example.com"
+  BOARD_PUBLIC_URL: "https://canvas.example.com"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: collabboard-secrets
+  namespace: collabboard
+type: Opaque
+stringData:
+  # Replace before applying. These are placeholders, not working values.
+  AGENT_TOKENS: "claude-code:change-me"
+  CLOUDFLARE_TUNNEL_TOKEN: ""
