@@ -1,0 +1,41 @@
+{
+  "name": "collabboard-v2",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "packages/diagram",
+    "apps/app",
+    "services/room",
+    "services/board",
+    "services/gateway",
+    "services/auth"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @collabboard/app",
+    "build": "npm run build -w @collabboard/app",
+    "preview": "npm run preview -w @collabboard/app",
+    "test": "npm run test -w @collabboard/diagram && npm run test -w @collabboard/room-service && npm run test -w @collabboard/auth-service",
+    "typecheck": "npm run typecheck -w @collabboard/diagram && npm run typecheck -w @collabboard/app && npm run typecheck -w @collabboard/room-service && npm run typecheck -w @collabboard/board-service && npm run typecheck -w @collabboard/gateway && npm run typecheck -w @collabboard/auth-service",
+    "signaling": "node services/signaling/signaling.mjs",
+    "room": "npm run start -w @collabboard/room-service",
+    "board": "npm run start -w @collabboard/board-service",
+    "gateway": "npm run start -w @collabboard/gateway",
+    "auth": "npm run start -w @collabboard/auth-service",
+    "e2e:flow": "node e2e/flow.mjs",
+    "e2e:tokens": "node e2e/token-proof.mjs",
+    "e2e:perf": "node e2e/perf.mjs",
+    "e2e:design": "node e2e/design-tools.mjs",
+    "e2e:deploy": "node e2e/deploy.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "puppeteer-core": "^23.11.1",
+    "yaml": "^2.6.0"
+  },
+  "dependencies": {
+    "y-websocket": "^3.1.0",
+    "tsx": "^4.19.2"
+  }
+}
