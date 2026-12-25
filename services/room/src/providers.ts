@@ -293,12 +293,13 @@ export async function* streamFromProvider(request: StreamRequest): AsyncGenerato
       `${base}/v1/chat/completions`,
       {},
       {
-        model: "local",
+        model,
         stream: true,
         temperature: 0.15,
         top_p: 0.9,
         max_tokens: maxTokens,
-        stop: ["```", "\n\n\n"],
+        // Not on a code fence: many models open with one, and the answer would end before it began.
+        stop: ["\n\n\n"],
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           { role: "user", content: prompt },

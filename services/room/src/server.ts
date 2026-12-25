@@ -681,7 +681,7 @@ async function handle(req: http.IncomingMessage, res: http.ServerResponse): Prom
     }
     const body = (await readBody(req, res)) as { model?: string } | null;
     if (!body) return;
-    const result = await testProvider(owner, config.id, body.model?.trim() || config.defaultModel);
+    const result = await testProvider(owner, config.id, (config.needsKey && body.model?.trim()) || config.defaultModel);
     log(result.ok ? "info" : "warn", "provider tested", { provider: config.id, ok: result.ok });
     json(res, 200, result);
     return;
@@ -722,7 +722,8 @@ async function handle(req: http.IncomingMessage, res: http.ServerResponse): Prom
       canvasId: body.canvasId,
       prompt: body.prompt,
       provider: providerId,
-      model: body.model?.trim() || config.defaultModel,
+      // This server knows which model it runs locally; the browser does not.
+      model: (config.needsKey && body.model?.trim()) || config.defaultModel,
       ...(body.by ? { by: body.by } : {}),
       ...(Number(body.maxTokens) > 0 ? { maxTokens: Math.min(Number(body.maxTokens), 2048) } : {}),
       status: "queued",

@@ -77,7 +77,7 @@ export async function* streamDiagram(options: StreamOptions): AsyncGenerator<str
         temperature: 0.15,
         top_p: 0.9,
         max_tokens: options.maxTokens ?? 320,
-        stop: ["```", "\n\n\n"],
+        stop: ["\n\n\n"],
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           { role: "user", content: options.idea.trim() },
