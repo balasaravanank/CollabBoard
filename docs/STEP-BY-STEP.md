@@ -34,7 +34,7 @@ other.
 ## 4. Make a diagram
 
 1. The app opens on **Home**. Click **Start a conversation**, or pick a project on the left.
-2. The middle column is the conversation. Point it at the model once: click the **Qwen3 4B** chip
+2. The middle column is the conversation. Point it at the model once: click the **Local** chip
    at the bottom right of the composer and put the workstation address in, for example
    `http://192.168.1.20:8080`. Leave it as `http://localhost:8080` if the model runs on this
    machine. It is saved in the room, so nobody has to set it twice.

@@ -20,7 +20,7 @@ export interface ProviderInfo {
 }
 
 const FALLBACK: ProviderInfo[] = [
-  { id: "local", label: "Local", model: "Qwen3 4B", needsKey: false, connected: true },
+  { id: "local", label: "Local", model: "Local", needsKey: false, connected: true },
   { id: "anthropic", label: "Claude", model: "claude-sonnet-4-5", needsKey: true, connected: false },
   { id: "openai", label: "ChatGPT", model: "gpt-4.1-mini", needsKey: true, connected: false },
   { id: "google", label: "Gemini", model: "gemini-2.5-flash", needsKey: true, connected: false },

@@ -95,7 +95,7 @@ export async function drawForMessage(
   const canvasId = canvasFor(room, thread, project, text);
   const startedAt = Date.now();
   const provider = options.provider ?? "Local";
-  const model = options.model ?? "Qwen3 4B";
+  const model = options.model ?? "Local";
 
   const markDrawing = () => {
     patchMessage(room, messageId, {

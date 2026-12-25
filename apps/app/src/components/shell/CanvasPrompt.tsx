@@ -63,7 +63,7 @@ export function CanvasPrompt({ room, user, canvas, onOpenThread }: Props) {
         endpoint: readEndpoint(room),
         maxTokens: EFFORT_TOKENS.high,
         provider: "local",
-        model: "Qwen3 4B",
+        model: "Local",
       });
     } finally {
       setBusy(false);

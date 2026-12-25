@@ -79,7 +79,7 @@ export function ThreadView({ room, thread, project, user, onOpenCanvas }: Props)
   const [titleDraft, setTitleDraft] = useState(thread.title);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [provider, setProvider] = useState<ProviderId>("local");
-  const [model, setModel] = useState("Qwen3 4B");
+  const [model, setModel] = useState("Local");
   const [endpointOpen, setEndpointOpen] = useState(false);
   const [endpoint, setEndpointDraft] = useState(() => readEndpoint(room));
   const [error, setError] = useState<string | null>(null);
