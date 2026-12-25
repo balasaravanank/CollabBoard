@@ -1,0 +1,65 @@
+#!/usr/bin/env sh
+# Report this commit to the board, without anyone typing a command.
+#
+# Install it in a repo with:
+#   ./scripts/install-git-hook.sh /path/to/repo
+#
+# Then set, inside that repo:
+#   git config collabboard.url   http://127.0.0.1:7404/mcp
+#   git config collabboard.token the-token-for-this-agent
+#   git config collabboard.task  the-task-id-you-claimed
+#
+# The hook never blocks a commit: if the board is down, the commit still happens and the hook says so
+# on stderr. That is the right trade for a hook that runs on someone else's workstation.
+
+set -eu
+
+URL="$(git config --get collabboard.url || true)"
+TOKEN="$(git config --get collabboard.token || true)"
+TASK="$(git config --get collabboard.task || true)"
+
+if [ -z "$URL" ] || [ -z "$TOKEN" ]; then
+  exit 0
+fi
+
+SHA="$(git rev-parse HEAD)"
+MESSAGE="$(git log -1 --pretty=%s)"
+BRANCH="$(git rev-parse --abbrev-ref HEAD)"
+
+# Added and removed lines for this commit only, from numstat.
+NUMSTAT="$(git show --numstat --format="" "$SHA" || true)"
+ADDED="$(printf '%s\n' "$NUMSTAT" | awk '{ if ($1 ~ /^[0-9]+$/) sum += $1 } END { print sum + 0 }')"
+REMOVED="$(printf '%s\n' "$NUMSTAT" | awk '{ if ($2 ~ /^[0-9]+$/) sum += $2 } END { print sum + 0 }')"
+
+json_escape() {
+  printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'
+}
+
+if [ -n "$TASK" ]; then
+  ARGS="{\"sha\":\"$(json_escape "$SHA")\",\"message\":\"$(json_escape "$MESSAGE")\",\"branch\":\"$(json_escape "$BRANCH")\",\"taskId\":\"$(json_escape "$TASK")\",\"added\":$ADDED,\"removed\":$REMOVED}"
+else
+  ARGS="{\"sha\":\"$(json_escape "$SHA")\",\"message\":\"$(json_escape "$MESSAGE")\",\"branch\":\"$(json_escape "$BRANCH")\",\"added\":$ADDED,\"removed\":$REMOVED}"
+fi
+
+BODY="{\"jsonrpc\":\"2.0\",\"id\":\"git-hook\",\"method\":\"tools/call\",\"params\":{\"name\":\"log_commit\",\"arguments\":$ARGS}}"
+
+if command -v curl >/dev/null 2>&1; then
+  RESPONSE="$(curl -sS --max-time 4 -H 'content-type: application/json' -H "authorization: Bearer $TOKEN" -d "$BODY" "$URL" 2>&1)" || {
+    echo "collabboard: could not reach the board at $URL; the commit is fine, the board does not know about it yet." >&2
+    exit 0
+  }
+  case "$RESPONSE" in
+    *'"attributed":false'*)
+      echo "collabboard: commit recorded, unattributed (no claimed task named)." >&2
+      ;;
+    *'"attributed":true'*)
+      echo "collabboard: commit recorded against $TASK." >&2
+      ;;
+    *error*)
+      echo "collabboard: the board answered: $RESPONSE" >&2
+      ;;
+  esac
+else
+  echo "collabboard: curl is not installed, so this commit was not reported." >&2
+fi
+exit 0
