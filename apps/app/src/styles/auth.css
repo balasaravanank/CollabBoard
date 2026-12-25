@@ -1,0 +1,17 @@
+/* Sign in, sign up and the invite door. Light, quiet, one column. */
+.auth { min-height: 100%; display: flex; flex-direction: column; background: var(--surface-canvas); }
+.auth-top { display: flex; align-items: center; justify-content: space-between; padding: var(--space-4) var(--space-6); }
+.auth-mark { border: 0; background: transparent; padding: 0; color: var(--ink); font-size: var(--text-ui); font-weight: var(--weight-semibold); letter-spacing: -0.01em; }
+.auth-top-link { display: flex; align-items: center; gap: var(--space-3); color: var(--muted); font-size: var(--text-ui); }
+.auth-main { flex: 1; display: grid; place-items: center; padding: var(--space-5) var(--space-4) var(--space-7); }
+.auth-card { width: min(400px, 100%); display: flex; flex-direction: column; gap: var(--space-5); }
+.auth-head { display: flex; flex-direction: column; gap: var(--space-2); text-align: center; align-items: center; }
+.auth-title { margin: 0; font-size: var(--text-section); font-weight: var(--weight-semibold); letter-spacing: -0.015em; }
+.auth-sub { margin: 0; color: var(--muted); font-size: var(--text-ui); line-height: 1.5; }
+.auth-form { display: flex; flex-direction: column; gap: var(--space-4); }
+.auth-foot { display: flex; justify-content: center; gap: var(--space-2); color: var(--muted); font-size: var(--text-ui); }
+.auth-hint { color: var(--faint); font-size: var(--type-caption-size); text-align: center; line-height: 1.5; }
+.auth-invite { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface-panel); }
+.auth-invite-name { margin: 0; font-size: var(--text-body); font-weight: var(--weight-medium); }
+.auth-invite-note { margin: 0; color: var(--muted); font-size: var(--type-caption-size); line-height: 1.5; }
+.auth-cast { display: flex; justify-content: center; gap: var(--space-2); margin-bottom: var(--space-2); }

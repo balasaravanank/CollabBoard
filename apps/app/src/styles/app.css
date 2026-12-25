@@ -1,0 +1,33 @@
+/* The workspace dashboard: the signed-in home, in the app's light theme. */
+.app-shell { min-height: 100%; display: flex; flex-direction: column; background: var(--surface-canvas); }
+.app-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); height: var(--size-chrome); padding: 0 var(--space-5); border-bottom: 1px solid var(--border); background: var(--surface-panel); }
+.app-top-left, .app-top-right { display: flex; align-items: center; gap: var(--space-3); }
+.app-mark { font-size: var(--text-ui); font-weight: var(--weight-semibold); letter-spacing: -0.01em; }
+.app-workspace { color: var(--muted); font-size: var(--text-ui); }
+.app-main { width: min(1080px, 100% - 2 * var(--space-5)); margin: 0 auto; padding: var(--space-6) 0 var(--space-8); display: flex; flex-direction: column; gap: var(--space-6); }
+.app-section { display: flex; flex-direction: column; gap: var(--space-3); }
+.app-section-head { display: flex; align-items: baseline; gap: var(--space-2); }
+.app-section-head h1 { margin: 0; font-size: var(--text-section); font-weight: var(--weight-semibold); letter-spacing: -0.015em; }
+.app-section-head h2 { margin: 0; font-size: var(--text-body); font-weight: var(--weight-medium); }
+.app-count { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: var(--radius-pill); background: var(--surface-sunken); color: var(--muted); font-size: 12px; font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
+.canvas-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-3); }
+.canvas-tile { display: flex; flex-direction: column; gap: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface-panel); overflow: hidden; text-align: left; }
+.canvas-tile:hover { border-color: var(--border-strong); box-shadow: var(--shadow-2); }
+.canvas-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.canvas-tile-preview { display: block; height: 96px; background: var(--surface-sunken); border-bottom: 1px solid var(--border); position: relative; }
+.canvas-tile-dots { position: absolute; inset: 0; background-image: radial-gradient(var(--texture-dots-color) 1px, transparent 1px); background-size: 12px 12px; }
+.canvas-tile-body { display: flex; flex-direction: column; gap: 2px; padding: var(--space-3); }
+.canvas-tile-name { color: var(--ink); font-size: var(--text-ui); font-weight: var(--weight-medium); }
+.canvas-tile-meta { color: var(--faint); font-size: var(--type-caption-size); }
+.app-columns { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+@media (max-width: 900px) { .app-columns { grid-template-columns: 1fr; } }
+.app-list { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface-panel); }
+.member-row { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--border); }
+.member-row:last-child { border-bottom: 0; }
+.member-main { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.member-name { display: flex; align-items: center; gap: var(--space-2); color: var(--ink); font-size: var(--text-ui); font-weight: var(--weight-medium); }
+.member-you { color: var(--faint); font-size: 11px; font-weight: var(--weight-regular); }
+.member-email { color: var(--muted); font-size: var(--type-caption-size); }
+.member-actions { display: flex; align-items: center; gap: var(--space-2); }
+.app-invite-actions { display: flex; gap: var(--space-2); }
+.app-account { display: flex; flex-direction: column; gap: var(--space-2); }

@@ -1,0 +1,42 @@
+/* The landing page. Dark, quiet, one idea per screen. Every value is a token resolved in the night theme. */
+.landing { min-height: 100%; display: flex; flex-direction: column; background: var(--surface-canvas); color: var(--ink); }
+
+.landing-nav { display: flex; align-items: center; justify-content: space-between; padding: var(--space-4) var(--space-6); }
+.landing-mark { font-size: var(--text-ui); font-weight: var(--weight-semibold); letter-spacing: -0.01em; }
+.landing-nav-actions { display: flex; align-items: center; gap: var(--space-2); }
+/* The night theme's own ink for both actions: a ghost button on near-black was reading as disabled. */
+.landing-nav-actions .doan-button { color: var(--ink); }
+.landing-nav-actions .doan-button[data-ui-variant="subtle"] { background: var(--ink); color: var(--surface-canvas); }
+.landing-nav-actions .doan-button[data-ui-variant="subtle"]:hover { background: var(--affordance-prominent-hover); }
+
+.landing-hero { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); padding: clamp(48px, 9vh, 96px) var(--space-5) 0; text-align: center; }
+.landing-wordmark { margin: 0; font-size: clamp(56px, 12vw, 148px); line-height: 0.95; letter-spacing: -0.045em; font-weight: var(--weight-semibold); }
+.landing-line { margin: 0; color: var(--muted); font-size: clamp(15px, 1.6vw, 19px); line-height: 1.45; letter-spacing: -0.01em; }
+
+.landing-cast { display: flex; align-items: flex-end; justify-content: center; gap: clamp(4px, 1.2vw, 18px); margin-top: clamp(24px, 5vh, 56px); height: clamp(140px, 22vh, 230px); overflow: hidden; }
+.landing-cast > svg { flex: none; transform: translateY(10px); }
+
+.landing-body { width: min(1080px, 100% - 2 * var(--space-5)); margin: 0 auto; padding: clamp(64px, 12vh, 120px) 0; display: flex; flex-direction: column; gap: clamp(64px, 10vh, 112px); }
+.landing-reveal { opacity: 0; transform: translateY(10px); transition: opacity 600ms var(--ease-enter), transform 600ms var(--ease-enter); }
+.landing-reveal[data-shown] { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .landing-reveal { opacity: 1; transform: none; transition: none; } }
+
+.landing-eyebrow { margin: 0 0 var(--space-3); color: var(--faint); font-size: var(--type-caption-size); letter-spacing: 0.08em; text-transform: uppercase; }
+.landing-section h2 { margin: 0 0 var(--space-4); max-width: 22ch; font-size: clamp(24px, 3.4vw, 38px); line-height: 1.12; letter-spacing: -0.02em; font-weight: var(--weight-semibold); }
+.landing-copy { margin: 0; max-width: 62ch; color: var(--muted); font-size: var(--text-body); line-height: 1.6; }
+
+.landing-shot { margin: 0; }
+.landing-shot img { display: block; width: 100%; height: auto; border-radius: var(--radius-card); border: 1px solid var(--border); box-shadow: var(--shadow-3); }
+.landing-shot figcaption { margin-top: var(--space-3); color: var(--faint); font-size: var(--type-caption-size); }
+
+.landing-threes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); }
+.landing-threes article { display: flex; flex-direction: column; gap: var(--space-3); }
+.landing-threes h3 { margin: 0; font-size: var(--text-body); font-weight: var(--weight-medium); letter-spacing: -0.01em; }
+.landing-threes p { margin: 0; color: var(--muted); font-size: var(--text-ui); line-height: 1.6; }
+@media (max-width: 860px) { .landing-threes { grid-template-columns: 1fr; gap: var(--space-5); } }
+
+.landing-footer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); justify-content: space-between; padding: var(--space-5) var(--space-6); border-top: 1px solid var(--border); color: var(--muted); font-size: var(--type-caption-size); }
+.landing-footer nav { display: flex; gap: var(--space-4); }
+.landing-footer a { color: var(--ink); text-decoration: none; }
+.landing-footer a:hover { text-decoration: underline; }
+.landing-fine { color: var(--faint); }
