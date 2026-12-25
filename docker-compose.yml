@@ -1,0 +1,280 @@
+# CollabBoard on a shared workstation.
+#
+#   ./scripts/up.sh          preflight, then start (everyday path)
+#   ./scripts/down.sh        stop only our containers, keep our data
+#   ./scripts/logs.sh        follow our logs
+#   ./scripts/status.sh      what is running, and what the health endpoints say
+#   ./scripts/doctor.sh      inspect the box and name what is wrong
+#
+# Rules this file keeps, because the box is shared:
+#   - every container, network and volume carries the project prefix, so nothing can collide;
+#   - every published port binds to 127.0.0.1 only, so no port is visible off the box;
+#   - cloudflared is the only thing that talks to the outside, and it connects out;
+#   - every service has a health check, a memory cap and log rotation;
+#   - nothing here prunes, removes or reconfigures anything that is not ours.
+name: ${COLLABBOARD_PROJECT:-collabboard}
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-defaults: &defaults
+  restart: unless-stopped
+  init: true
+  logging: *default-logging
+  networks: [collabboard]
+
+x-node: &node
+  build:
+    context: .
+    dockerfile: services/Dockerfile
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  web:
+    <<: *defaults
+    container_name: ${COLLABBOARD_PROJECT:-collabboard}-web
+    build:
+      context: .
+      dockerfile: apps/app/Dockerfile
+    ports:
+      - "127.0.0.1:${WEB_PORT:-7400}:80"
+    depends_on:
+      room: { condition: service_healthy }
+      board: { condition: service_healthy }
+      auth: { condition: service_healthy }
+      signaling: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/config.js >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 4s
+      retries: 5
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: ${WEB_MEMORY:-256m}
+          cpus: "0.50"
+
+  room:
+    <<: [*defaults, *node]
+    container_name: ${COLLABBOARD_PROJECT:-collabboard}-room
+    command: ["node", "--import", "tsx", "services/room/src/server.ts"]
+    environment:
+      PORT: "8091"
+      DATA_DIR: /data
+      BOARD_URL: http://board:8092
+      INFERENCE_URL: http://inference:8080
+      GATEWAY_URL: http://gateway:8093
+      GATEWAY_TOKEN: ${GATEWAY_TOKEN:?set GATEWAY_TOKEN in .env}
+      AUTH_URL: http://auth:8094
+      AUTH_REQUIRED: "1"
+      SERVICE_TOKEN: ${SERVICE_TOKEN:?set SERVICE_TOKEN in .env}
+      # Speech to text is its own model. Without it the mic says so instead of pretending to listen.
+      WHISPER_URL: http://speech:8000
+      WHISPER_MODEL: ${WHISPER_MODEL:-small}
+      BODY_LIMIT_KB: "256"
+      JOB_RATE_PER_MINUTE: "6"
+    volumes:
+      - room-data:/data
+    ports:
+      - "127.0.0.1:${ROOM_PORT:-7401}:8091"
+    depends_on:
+      board: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8091/health >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 4s
+      retries: 6
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: ${ROOM_MEMORY:-1g}
+          cpus: "1.00"
+
+  board:
+    <<: [*defaults, *node]
+    container_name: ${COLLABBOARD_PROJECT:-collabboard}-board
+    command: ["node", "--import", "tsx", "services/board/src/server.ts"]
+    environment:
+      PORT: "8092"
+    ports:
+      - "127.0.0.1:${BOARD_PORT:-7402}:8092"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8092/health >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 4s
+      retries: 5
+      start_period: 8s
+    deploy:
+      resources:
+        limits:
+          memory: ${BOARD_MEMORY:-512m}
+          cpus: "1.00"
+
+  signaling:
+    <<: [*defaults, *node]
+    container_name: ${COLLABBOARD_PROJECT:-collabboard}-signaling
+    command: ["node", "services/signaling/signaling.mjs"]
+    environment:
+      AUTH_URL: http://auth:8094
+      AUTH_REQUIRED: "1"
+      SERVICE_TOKEN: ${SERVICE_TOKEN:?set SERVICE_TOKEN in .env}
+    # Not published: the web container proxies /signal to it, so the relay is reachable only through
+    # the app's own hostname and never as its own port on this box.
+    expose:
+      - "4444"
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"require('net').connect(4444,'127.0.0.1').on('connect',()=>process.exit(0)).on('error',()=>process.exit(1))\""]
+      interval: 20s
+      timeout: 4s
+      retries: 5
+      start_period: 8s
+    deploy:
+      resources:
+        limits:
+          memory: ${SIGNALING_MEMORY:-256m}
+          cpus: "0.50"
+
+  gateway:
+    <<: [*defaults, *node]
+    container_name: ${COLLABBOARD_PROJECT:-collabboard}-gateway
+    command: ["node", "--import", "tsx", "services/gateway/src/server.ts"]
+    environment:
+      PORT: "8093"
+      ROOM_URL: ws://room:8091
+      SERVICE_TOKEN: ${SERVICE_TOKEN:?set SERVICE_TOKEN in .env}
+      # The room service reads the agent panel as its own agent; people's agents come from .env.
+      AGENT_TOKENS: "panel:${GATEWAY_TOKEN:?set GATEWAY_TOKEN in .env},${AGENT_TOKENS:-}"
+    ports:
+      - "127.0.0.1:${GATEWAY_PORT:-7404}:8093"
+    depends_on:
+      room: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8093/health >/dev/null || exit 1"]
+      interval: 20s
+      timeout: 4s
+      retries: 5
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: ${GATEWAY_MEMORY:-512m}
+          cpus: "0.75"
+
+  # Accounts, sessions, workspaces, invites and canvases. One SQLite file in its own volume, migrated on
+  # boot. The web container reaches it at /api on the app's own origin.
+  auth:
+    <<: [*defaults, *node]
+    container_name: ${COLLABBOARD_PROJECT:-collabboard}-auth
+    command: ["node", "--import", "tsx", "services/auth/src/server.ts"]
+    environment:
+      PORT: "8094"
+      DATA_DIR: /data
+      # The one public address: which origin may call, where invite links point, and whether cookies are Secure.
+      APP_ORIGINS: ${WEB_PUBLIC_URL:?set WEB_PUBLIC_URL in .env}
+      INVITE_BASE_URL: ${WEB_PUBLIC_URL}
+      SERVICE_TOKEN: ${SERVICE_TOKEN:?set SERVICE_TOKEN in .env}
+    volumes:
+      - auth-data:/data
+    ports:
+      - "127.0.0.1:${AUTH_PORT:-7406}:8094"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8094/health >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 4s
+      retries: 6
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: ${AUTH_MEMORY:-256m}
+          cpus: "0.50"
+
+  # Speech to text, as its own model behind an OpenAI-compatible transcription endpoint. Optional: the
+  # mic reports that no speech model is configured rather than failing silently.
+  speech:
+    <<: *defaults
+    container_name: ${COLLABBOARD_PROJECT:-collabboard}-speech
+    image: fedirz/faster-whisper-server:latest-cpu
+    profiles: ["ai"]
+    environment:
+      WHISPER__MODEL: ${WHISPER_MODEL:-small}
+      WHISPER__COMPUTE_TYPE: int8
+    volumes:
+      - whisper-cache:/root/.cache/huggingface
+    ports:
+      - "127.0.0.1:${SPEECH_PORT:-7407}:8000"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/health')\""]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          memory: ${SPEECH_MEMORY:-2g}
+          cpus: "${SPEECH_CPUS:-2}"
+
+  # The model is optional. Without it the board, the room and all three keyed providers still work;
+  # only Local is unavailable, and the app says so where the model is chosen.
+  inference:
+    <<: *defaults
+    container_name: ${COLLABBOARD_PROJECT:-collabboard}-inference
+    profiles: ["ai"]
+    image: ghcr.io/ggml-org/llama.cpp:server
+    command: >
+      -m /models/model.gguf --host 0.0.0.0 --port 8080
+      --ctx-size 4096 --n-predict 320 --parallel 2 --threads ${INFERENCE_THREADS:-6}
+      --n-gpu-layers ${INFERENCE_GPU_LAYERS:-99} --no-warmup
+    volumes:
+      - ${MODEL_FILE:-./models/qwen3-4b-instruct-q4_k_m.gguf}:/models/model.gguf:ro
+    ports:
+      - "127.0.0.1:${INFERENCE_PORT:-7405}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/health >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: ${INFERENCE_MEMORY:-6g}
+          cpus: "${INFERENCE_CPUS:-6}"
+
+  # The only way in from outside. Nothing else is reachable off this box.
+  cloudflared:
+    <<: *defaults
+    container_name: ${COLLABBOARD_PROJECT:-collabboard}-cloudflared
+    image: cloudflare/cloudflared:latest
+    profiles: ["tunnel"]
+    command: ["tunnel", "--no-autoupdate", "--metrics", "127.0.0.1:2000", "run"]
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    healthcheck:
+      test: ["CMD", "cloudflared", "tunnel", "--metrics", "127.0.0.1:2000", "ready"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 128m
+          cpus: "0.25"
+
+volumes:
+  auth-data:
+  whisper-cache:
+  room-data:
+
+networks:
+  collabboard:
+    name: ${COLLABBOARD_PROJECT:-collabboard}_net
+    driver: bridge
