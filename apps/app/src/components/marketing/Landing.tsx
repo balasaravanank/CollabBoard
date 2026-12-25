@@ -48,11 +48,6 @@ export function Landing() {
           <Button variant="ghost" size="sm" onClick={() => navigate(signedIn ? "/app" : "/login")}>
             {signedIn ? "Open your workspace" : "Sign in"}
           </Button>
-          {signedIn ? null : (
-            <Button variant="secondary" size="sm" onClick={() => navigate("/signup")}>
-              Create an account
-            </Button>
-          )}
         </nav>
       </header>
 
@@ -63,9 +58,10 @@ export function Landing() {
           <br />
           Say it, and it draws.
         </p>
-        <Button variant="primary" size="lg" trailingIcon={<span aria-hidden="true">→</span>} onClick={() => navigate(signedIn ? "/app" : "/signup")}>
-          {signedIn ? "Open your workspace" : "Start a workspace"}
+        <Button variant="primary" size="lg" trailingIcon={<span aria-hidden="true">→</span>} onClick={() => navigate(signedIn ? "/app" : "/login")}>
+          {signedIn ? "Open your workspace" : "Sign in"}
         </Button>
+        {signedIn ? null : <p className="landing-fine">Invite-only. New here? Open your invite link to join.</p>}
       </section>
 
       <CharacterRow />

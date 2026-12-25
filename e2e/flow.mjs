@@ -76,12 +76,15 @@ try {
   check("the landing page is at /", heroText === "CollabBoard", heroText ?? "");
   await page.screenshot({ path: join(E2E, "flow-landing.png"), fullPage: false });
 
+  await page.click(".landing-hero button");
+  await page.waitForFunction(() => window.location.pathname === "/login", { timeout: 10000 });
+  check("the hero button goes to sign in", true, page.url());
+  // The first person on a new server has no invite; they reach sign-up from the sign-in page.
   await page.evaluate(() => {
-    const button = [...document.querySelectorAll("button")].find((node) => node.textContent?.includes("Start a workspace"));
+    const button = [...document.querySelectorAll("button")].find((node) => node.textContent?.includes("Create an account"));
     button?.click();
   });
   await page.waitForFunction(() => window.location.pathname === "/signup", { timeout: 10000 });
-  check("the hero button goes to sign up", true, page.url());
 
   await page.waitForSelector('input[autocomplete="name"]', { timeout: 10000 });
   await page.type('input[autocomplete="name"]', "Bala");
