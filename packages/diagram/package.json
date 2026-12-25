@@ -1,0 +1,19 @@
+{
+  "name": "@collabboard/diagram",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "test": "tsx --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "^22.9.0"
+  },
+  "dependencies": {
+    "@open-pencil/mermaid": "0.18.0",
+    "elkjs": "0.12.2"
+  }
+}
