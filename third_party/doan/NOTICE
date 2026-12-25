@@ -1,0 +1,55 @@
+Doan
+Copyright 2026 Sinhyeok Kang
+
+This product is developed by Sinhyeok Kang.
+Original source: https://github.com/SinhyeokKang/doan-design
+
+Licensed under the Apache License, Version 2.0 (see LICENSE). Under section
+4(d) of that license, a redistribution of this work or of a derivative work
+must carry the attribution notices in this file.
+
+The Apache License does not grant permission to use the name "Doan" or the
+Doan logo as trademarks (section 6). Do not use them to name or identify a
+product or service other than this one, except as reasonable and customary to
+describe where your work comes from.
+
+Third-party software
+--------------------
+
+The doan CLI binary includes the following third-party Go modules.
+
+golang.org/x/image, golang.org/x/net, golang.org/x/sys, golang.org/x/text
+(and the Go standard library and runtime compiled into every Go binary)
+License: BSD-3-Clause
+
+Copyright 2009 The Go Authors.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+   * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+   * Neither the name of Google LLC nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+github.com/santhosh-tekuri/jsonschema/v6
+License: Apache-2.0, the same license text as Doan's root LICENSE. The
+module's LICENSE carries no copyright line and the module has no NOTICE file.
