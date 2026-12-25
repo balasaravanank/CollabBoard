@@ -1,0 +1,379 @@
+/*
+ * CollabBoard design tokens.
+ *
+ * One file, one source of truth. Every custom property this app reads is defined here, including the
+ * names the vendored component classes in styles/doan/ds.css read, which are mapped onto the same
+ * palette. Nothing else may define a role name; scripts/validate-tokens.mjs fails the build if it does.
+ *
+ * Warm neutrals, one accent, three semantic states, Switzer only, a 4px grid, three radii and three
+ * shadows. If a value is not here, it does not belong in the app.
+ */
+
+@font-face {
+  font-family: "Switzer";
+  src: url("/fonts/Switzer-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Switzer";
+  src: url("/fonts/Switzer-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Switzer";
+  src: url("/fonts/Switzer-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+/*
+ * The role names resolve where they are declared. Both the root and the night scope carry the whole set,
+ * so a role that points at a palette name picks up that scope's palette rather than the root's.
+ */
+:root,
+.theme-night {
+  /* 1. Palette: the only literal colours in the app. */
+  --surface-canvas: #fbfbfa;
+  --surface-panel: #ffffff;
+  --surface-sunken: #f4f4f2;
+  --border: #e7e6e2;
+  --border-strong: #d6d5d0;
+  --ink: #1b1b19;
+  --muted: #6b6b66;
+  --faint: #9a9a94;
+  --white: #ffffff;
+
+  /* One accent, and its hover and tint. */
+  --accent: #2f6fed;
+  --accent-hover: #2560d8;
+  --accent-pressed: #1e4fbe;
+  --accent-tint: #eaf1fe;
+  --accent-selection: rgba(47, 111, 237, 0.4);
+
+  /* State only, never decoration. */
+  --success: #12805c;
+  --success-tint: #e6f4ef;
+  --warning: #b25e09;
+  --warning-tint: #fdf1e3;
+  --danger: #c4342b;
+  --danger-tint: #fbeceb;
+
+  /* Presence: eight, fixed, distinct from the accent. Also the landing characters' colours. */
+  --presence-1: #e0552f;
+  --presence-2: #c9347f;
+  --presence-3: #7a4bd0;
+  --presence-4: #2f8f7a;
+  --presence-5: #b8860b;
+  --presence-6: #2d7ea6;
+  --presence-7: #6b6b66;
+  --presence-8: #a3462f;
+
+  /* 2. Type: Switzer only, three weights, four sizes. */
+  --font-sans: "Switzer", "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+  --text-ui: 13px;
+  --text-body: 15px;
+  --text-section: 20px;
+  --text-title: 28px;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  /* 3. Space: 4px grid. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 32px; /* kept for the vendored classes, which use it as a section gap */
+
+  /* 4. Radius: three, no more. */
+  --radius-control: 6px;
+  --radius-card: 10px;
+  --radius-pill: 999px;
+
+  /* 5. Shadow: three levels, warm tint, only overlay is heavy. */
+  --shadow-1: 0 1px 2px rgba(46, 40, 32, 0.05);
+  --shadow-2: 0 4px 12px rgba(46, 40, 32, 0.07);
+  --shadow-3: 0 18px 44px rgba(46, 40, 32, 0.14);
+
+  /* 6. Surface hierarchy: base, raised, overlay. */
+  --raised-bg: var(--surface-panel);
+  --raised-border: var(--border);
+  --overlay-bg: var(--surface-panel);
+  --overlay-shadow: var(--shadow-3);
+
+  /* 7. Component scale. The names below are the ones the vendored classes in styles/doan/ds.css read,
+     kept so those classes stay unmodified; every value resolves from the palette and scale above. */
+  --space-half: 2px;
+  --space-1h: 6px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-panel-gap: var(--space-2);
+  --space-panel-inset: var(--space-5);
+  --space-control-inset: var(--space-3);
+  --space-row-gap: var(--space-2);
+  --space-section-gap: var(--space-6);
+  --space-chip-inset: 6px;
+
+  --size-control: 34px;
+  --size-control-sm: 28px;
+  --size-control-lg: 42px;
+  --size-control-xs: 24px;
+  --size-chrome: 52px;
+  --size-row: 64px;
+  --size-icon: 16px;
+  --size-icon-sm: 14px;
+  --size-icon-xs: 12px;
+  --size-icon-2xs: 10px;
+  --size-icon-lg: 20px;
+
+  --radius-chip: 8px;
+  --radius-row: 8px;
+  --radius-container: var(--radius-card);
+  --radius-panel: var(--radius-card);
+  --radius-icon-button: var(--radius-control);
+  --radius-toolbar-icon: var(--radius-control);
+  --radius-capsule: var(--radius-pill);
+  --radius-inline: 4px;
+  --radius-word: 6px;
+  --radius-thumbnail: 25%;
+
+  --shadow-xs: var(--shadow-1);
+  --shadow-sm: var(--shadow-1);
+  --shadow-panel: var(--shadow-2);
+  --shadow-floating: var(--shadow-3);
+  --blur-sm: 8px;
+  --blur-md: 16px;
+  --blur-lg: 32px;
+
+  --time-fast: 120ms;
+  --time-state: 150ms;
+  --time-panel-enter: 180ms;
+  --time-settle: 220ms;
+  --time-thread-enter: 400ms;
+  --ease-state: ease;
+  --ease-enter: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-settle: cubic-bezier(0.645, 0.045, 0.355, 1);
+
+  /* Type roles: size, line height, tracking and weight travel together. */
+  --type-family: var(--font-sans);
+  --type-family-mono: var(--font-mono);
+  --type-weight-regular: var(--weight-regular);
+  --type-weight-medium: var(--weight-medium);
+  --type-weight-semibold: var(--weight-semibold);
+  --type-caption-size: 11px;
+  --type-caption-line-height: 16px;
+  --type-caption-letter-spacing: 0.02em;
+  --type-caption-sm-size: 11px;
+  --type-caption-sm-line-height: 16px;
+  --type-caption-sm-letter-spacing: 0.02em;
+  --type-body-sm-size: 13px;
+  --type-body-sm-line-height: 18px;
+  --type-body-sm-letter-spacing: -0.0025em;
+  --type-body-size: var(--text-ui);
+  --type-body-line-height: 20px;
+  --type-body-letter-spacing: -0.005em;
+  --type-label-sm-size: var(--text-ui);
+  --type-label-sm-line-height: 18px;
+  --type-label-sm-letter-spacing: 0.0025em;
+  --type-label-size: var(--text-body);
+  --type-label-line-height: 22px;
+  --type-label-letter-spacing: 0em;
+  --type-body-lg-size: 18px;
+  --type-body-lg-line-height: 26px;
+  --type-body-lg-letter-spacing: -0.01em;
+  --type-heading-size: 22px;
+  --type-heading-line-height: 1.15;
+  --type-heading-letter-spacing: -0.0075em;
+  --type-title-size: var(--text-title);
+  --type-title-line-height: 1.1;
+  --type-title-letter-spacing: -0.015em;
+
+  /* 8. Semantic roles. The vendored component classes read these names; they point at the palette. */
+  --bg-app: var(--surface-canvas);
+  --bg-scrim: rgba(27, 27, 25, 0.42);
+  --surface-popover: var(--surface-panel);
+  --surface-elevated-glass: rgba(255, 255, 255, 0.9);
+  --surface-inset: var(--surface-sunken);
+  --surface-navigation-selected: var(--accent-tint);
+  --texture-dots-color: #e4e2dc;
+  --texture-dots-size: 24px;
+
+  --text-standard: var(--ink);
+  --text-subtle: var(--muted);
+  --text-metadata: var(--faint);
+  --text-disabled: var(--faint);
+  --text-on-prominent: var(--white);
+  --text-link: var(--accent);
+  --text-danger: var(--danger);
+  --text-warning: var(--warning);
+  --text-success: var(--success);
+  --text-diff-added: var(--success);
+  --text-diff-removed: var(--danger);
+
+  --identity-project-rose: var(--presence-1);
+  --identity-project-orange: var(--presence-8);
+  --identity-project-amber: var(--presence-5);
+  --identity-project-emerald: var(--presence-4);
+  --identity-project-teal: var(--presence-6);
+  --identity-project-sky: var(--presence-3);
+  --identity-project-indigo: var(--presence-2);
+  --identity-project-fuchsia: var(--presence-7);
+  --text-on-project: var(--white);
+
+  --border-standard: var(--border);
+  --border-prominent: var(--border-strong);
+  --border-focus: var(--accent);
+  --border-field-focus: var(--border-strong);
+  --border-danger: var(--danger);
+  --border-warning: var(--warning);
+  --border-track: rgba(47, 111, 237, 0.25);
+  --scrollbar-thumb-quiet: var(--border-strong);
+
+  --affordance-prominent: var(--ink);
+  --affordance-prominent-hover: #2c2c29;
+  --affordance-prominent-pressed: #0f0f0e;
+  --affordance-subtle: var(--surface-sunken);
+  --affordance-subtle-hover: #ededea;
+  --affordance-subtle-pressed: var(--border);
+  --affordance-panel-hover: var(--surface-sunken);
+  --affordance-backdrop-hover: rgba(27, 27, 25, 0.06);
+  --affordance-backdrop-pressed: rgba(27, 27, 25, 0.1);
+  --affordance-floating-hover: var(--surface-sunken);
+  --affordance-selected: var(--accent-tint);
+  --affordance-disabled: var(--surface-sunken);
+  --affordance-danger: var(--danger-tint);
+  --affordance-warning: var(--warning-tint);
+  --affordance-success: var(--success-tint);
+
+  --affordance-accent: var(--accent);
+  --affordance-accent-hover: var(--accent-hover);
+  --affordance-accent-pressed: var(--accent-pressed);
+  --text-on-accent: var(--white);
+  --text-accent: var(--accent);
+  --surface-accent-subtle: var(--accent-tint);
+  --text-accent-subtle: var(--accent);
+
+  --border-measure: var(--presence-1);
+  --affordance-measure: var(--border-measure);
+  --text-on-measure: var(--white);
+
+  --window-close: #ff5f57;
+  --window-minimize: #febc2e;
+  --window-zoom: #28c840;
+
+  /* 9. Legacy names, kept so older screens and the vendored classes resolve. */
+  --surface: var(--surface-canvas);
+  --text-primary: var(--ink);
+  --text-secondary: var(--muted);
+  --text-tertiary: var(--faint);
+  --hairline: var(--border);
+  --line: var(--border);
+  --line-2: var(--border);
+  --muted-ink: var(--muted);
+  --radius-panel: var(--radius-card);
+  --font-ui: var(--font-sans);
+  --bg: var(--surface-canvas);
+  --brand: var(--accent);
+  --brand-ink: var(--white);
+  --brand-soft: var(--accent-tint);
+  --ok: var(--success);
+  --warn: var(--warning);
+  --err: var(--danger);
+  --radius: var(--radius-card);
+  --shadow: var(--shadow-2);
+  --panel: var(--surface-panel);
+  --panel-2: var(--surface-sunken);
+  --raised: var(--surface-panel);
+  --text: var(--ink);
+  --text-2: var(--muted);
+  --text-3: var(--faint);
+  --text-4: var(--faint);
+  --accent-ink: var(--white);
+  --accent-soft: var(--accent-tint);
+  --accent-line: var(--accent);
+  --board-bg: var(--surface-sunken);
+  --board-dot: var(--texture-dots-color);
+  --buddy-9: var(--accent);
+  --buddy-10: var(--accent-hover);
+  --buddy-11: var(--accent);
+  --buddy-pressed: var(--accent-pressed);
+  --buddy-contrast: var(--white);
+  --buddy-icon: var(--accent);
+  --buddy-2: var(--accent-tint);
+  --buddy-3: var(--accent-tint);
+  --buddy-4: var(--accent-tint);
+  --buddy-12: var(--accent);
+  --red-3: var(--danger-tint);
+  --red-9: var(--danger);
+  --red-11: var(--danger);
+  --red-12: var(--danger);
+  --green-3: var(--success-tint);
+  --green-11: var(--success);
+  --green-12: var(--success);
+  --amber-3: var(--warning-tint);
+  --amber-11: var(--warning);
+  --amber-12: var(--warning);
+}
+
+/*
+ * The night theme. The landing page is dark and the app is light, which is the pattern the reference
+ * follows; the theme is a scope, so the same role names resolve to night values inside it. Nothing
+ * outside this file may declare one.
+ */
+.theme-night {
+  --surface-canvas: #141412;
+  --surface-panel: #1c1c1a;
+  --surface-sunken: #101010;
+  --border: #2b2b28;
+  --border-strong: #3d3d39;
+  --ink: #f5f4f0;
+  --muted: #a5a49e;
+  --faint: #7d7c76;
+  --accent: #7fa6ff;
+  --accent-hover: #93b4ff;
+  --accent-pressed: #6b95f0;
+  --accent-tint: #1e2a44;
+  --accent-selection: rgba(127, 166, 255, 0.35);
+  --success: #5fc79b;
+  --success-tint: #14261f;
+  --warning: #e0a355;
+  --warning-tint: #2a2016;
+  --danger: #f08b82;
+  --danger-tint: #2c1a19;
+  --bg-scrim: rgba(0, 0, 0, 0.6);
+  --surface-elevated-glass: rgba(28, 28, 26, 0.9);
+  --texture-dots-color: #232320;
+  --affordance-prominent: var(--ink);
+  --affordance-prominent-hover: #ffffff;
+  --affordance-prominent-pressed: #e6e4de;
+  --text-on-prominent: #141412;
+  --affordance-subtle: #24241f;
+  --affordance-subtle-hover: #2c2c27;
+  --affordance-subtle-pressed: #343430;
+  --affordance-panel-hover: #24241f;
+  --affordance-backdrop-hover: rgba(255, 255, 255, 0.07);
+  --affordance-backdrop-pressed: rgba(255, 255, 255, 0.12);
+  --affordance-disabled: #24241f;
+  --border-track: rgba(127, 166, 255, 0.3);
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 4px 12px rgba(0, 0, 0, 0.45);
+  --shadow-3: 0 18px 44px rgba(0, 0, 0, 0.55);
+}
+
+html,
+body {
+  background: var(--surface-canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}

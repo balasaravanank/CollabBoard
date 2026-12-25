@@ -1,0 +1,654 @@
+/* Controls are opt-in, so a screen adopts them one element at a time. Variants and sizes are data-ui-* attributes
+   and states come from native and Radix state selectors, so markup toggles no state classes. */
+
+/* Buttons and icon buttons share fills per emphasis, so a row can mix them. Rules are grouped by state. */
+
+.doan-button {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-row-gap);
+  min-width: 0;
+  min-height: var(--size-control);
+  padding: var(--space-2) var(--space-6);
+  border: 0;
+  border-radius: var(--radius-capsule);
+  font-family: inherit;
+  font-size: var(--type-label-sm-size);
+  font-weight: var(--type-weight-medium);
+  line-height: var(--type-label-sm-line-height);
+  letter-spacing: var(--type-label-sm-letter-spacing);
+  white-space: nowrap;
+}
+.doan-button[data-ui-size="sm"] { min-height: var(--size-control-sm); padding: var(--space-1h) var(--space-4); }
+.doan-button[data-ui-size="xs"] { min-height: var(--size-control-xs); padding: var(--space-1) var(--space-2); gap: var(--space-1); font-size: var(--type-caption-size); line-height: var(--type-caption-line-height); letter-spacing: var(--type-caption-letter-spacing); }
+.doan-button[data-ui-size="xs"] > svg { width: var(--size-icon-sm); height: var(--size-icon-sm); }
+.doan-button[data-ui-size="lg"] { min-height: var(--size-control-lg); padding: var(--space-3) var(--space-8); font-size: var(--type-label-size); line-height: var(--type-label-line-height); letter-spacing: var(--type-label-letter-spacing); }
+/* This comes after the size rules, which weigh the same, so a size never re-pads a trigger. */
+.doan-button[data-ui-variant="trigger"] { padding-inline: var(--space-2); }
+.doan-icon-button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-control-sm);
+  height: var(--size-control-sm);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-icon-button);
+}
+.doan-icon-button[data-ui-size="md"] { width: var(--size-control); height: var(--size-control); }
+.doan-icon-button[data-ui-size="xs"] { width: var(--size-control-xs); height: var(--size-control-xs); border-radius: var(--radius-pill); }
+/* The window header sits on the shell, not on a panel, so it takes the tighter toolbar corner. */
+.doan-icon-button[data-ui-placement="chrome"] { border-radius: var(--radius-toolbar-icon); }
+:is(.doan-button, .doan-icon-button) > svg { flex-shrink: 0; width: var(--size-icon); height: var(--size-icon); }
+.doan-icon-button[data-ui-size="xs"] > svg { width: var(--size-icon-sm); height: var(--size-icon-sm); }
+/* A shortcut hint takes the button's own ink, outlined, so it never competes with the label or vanishes on a dark fill. */
+.doan-button .doan-kbd {
+  padding: 0 var(--space-1h);
+  background: transparent;
+  color: inherit;
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line-height);
+  letter-spacing: var(--type-caption-letter-spacing);
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+/* Ghost has no fill, so it belongs to whatever surface is under it. */
+:is(.doan-button, .doan-icon-button) {
+  background: transparent;
+  color: var(--text-standard);
+  cursor: pointer;
+  transition: background-color var(--time-state) var(--ease-state), color var(--time-state) var(--ease-state), box-shadow var(--time-state) var(--ease-state);
+}
+:is(.doan-button, .doan-icon-button)[data-ui-variant="prominent"] { background: var(--affordance-prominent); color: var(--text-on-prominent); }
+:is(.doan-button, .doan-icon-button)[data-ui-variant="subtle"] { background: var(--affordance-subtle); }
+/* Panel sits on a notice's inset fill, where subtle's grey would vanish: hover is darker than the inset fill and
+   pressed is subtle's, so both read on the inset fill and on white. */
+:is(.doan-button, .doan-icon-button)[data-ui-variant="panel"] { background: var(--surface-panel); }
+/* Quiet sits over a decorated background, so it is translucent and blurred to keep the decoration off the label. */
+.doan-button[data-ui-variant="quiet"] { background: var(--affordance-backdrop-hover); -webkit-backdrop-filter: blur(var(--blur-md)); backdrop-filter: blur(var(--blur-md)); }
+@media (prefers-reduced-transparency: reduce) {
+  .doan-button[data-ui-variant="quiet"] { background: var(--affordance-subtle); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+.doan-icon-button[data-ui-variant="accent"] { border-radius: var(--radius-pill); background: var(--affordance-accent); color: var(--text-on-accent); }
+
+/* Hover is for fine pointers only, or a tap stays lit. Chrome fills are translucent; own-fill variants are excluded, else grey wins.
+   Disabled, data-disabled (aria-disabled, still focusable) and busy buttons are skipped, so none looks pressable. */
+@media (hover: hover) and (pointer: fine) {
+  :is(.doan-button, .doan-icon-button)[data-ui-variant="prominent"]:hover:not(:disabled, [data-disabled], [aria-busy="true"]) { background: var(--affordance-prominent-hover); }
+  :is(.doan-button, .doan-icon-button):not([data-ui-variant="prominent"], [data-ui-variant="quiet"], [data-ui-variant="trigger"], [data-ui-variant="accent"], [data-ui-placement="chrome"]):hover:not(:disabled, [data-disabled], [aria-busy="true"]) { background: var(--affordance-subtle-hover); }
+  /* Same weight as the shared rule above, so it wins by coming after it. */
+  :is(.doan-button, .doan-icon-button)[data-ui-variant="panel"]:hover:not(:disabled, [data-disabled], [aria-busy="true"]) { background: var(--affordance-panel-hover); }
+  .doan-icon-button[data-ui-placement="chrome"]:hover:not(:disabled, [data-disabled], [aria-busy="true"]) { background: var(--affordance-backdrop-hover); }
+  /* Quiet adds a backdrop layer over its own so it stays translucent; an inset shadow stacks it and still eases. */
+  .doan-button[data-ui-variant="quiet"]:hover:not(:disabled, [data-disabled], [aria-busy="true"]) { box-shadow: inset 0 0 0 100vmax var(--affordance-backdrop-hover); }
+  .doan-button[data-ui-variant="trigger"]:hover:not(:disabled, [data-disabled], [aria-busy="true"]) { background: var(--affordance-backdrop-hover); }
+  .doan-icon-button[data-ui-variant="accent"]:hover:not(:disabled, [data-disabled], [aria-busy="true"]) { background: var(--affordance-accent-hover); }
+}
+
+/* Pressed and open-popup triggers deepen the fill and never move. An open disclosure (aria-expanded without a
+   popup) is not pressed: its label shows its state. */
+:is(.doan-button, .doan-icon-button)[data-ui-variant="prominent"]:is(:active, [aria-haspopup][aria-expanded="true"], [data-state="open"]):not(:disabled, [data-disabled], [aria-busy="true"]) { background: var(--affordance-prominent-pressed); }
+:is(.doan-button, .doan-icon-button):not([data-ui-variant="prominent"], [data-ui-variant="quiet"], [data-ui-variant="trigger"], [data-ui-variant="accent"], [data-ui-placement="chrome"]):is(:active, [aria-haspopup][aria-expanded="true"], [data-state="open"]):not(:disabled, [data-disabled], [aria-busy="true"]) { background: var(--affordance-subtle-pressed); }
+.doan-icon-button[data-ui-placement="chrome"]:is(:active, [aria-haspopup][aria-expanded="true"], [data-state="open"]):not(:disabled, [data-disabled], [aria-busy="true"]) { background: var(--affordance-backdrop-pressed); }
+.doan-button[data-ui-variant="quiet"]:is(:active, [aria-haspopup][aria-expanded="true"], [data-state="open"]):not(:disabled, [data-disabled], [aria-busy="true"]) { box-shadow: inset 0 0 0 100vmax var(--affordance-backdrop-pressed); }
+/* An open trigger keeps its hover fill so the value still reads; only a press deepens it. */
+.doan-button[data-ui-variant="trigger"]:is([aria-haspopup][aria-expanded="true"], [data-state="open"]):not(:disabled, [data-disabled], [aria-busy="true"]) { background: var(--affordance-backdrop-hover); }
+.doan-button[data-ui-variant="trigger"]:active:not(:disabled, [data-disabled], [aria-busy="true"]) { background: var(--affordance-backdrop-pressed); }
+.doan-icon-button[data-ui-variant="accent"]:is(:active, [aria-haspopup][aria-expanded="true"], [data-state="open"]):not(:disabled, [data-disabled], [aria-busy="true"]) { background: var(--affordance-accent-pressed); }
+
+/* Disabled replaces the emphasis rather than fading it: filled controls take the disabled fill, ghost ones none. */
+:is(.doan-button, .doan-icon-button):is(:disabled, [data-disabled]) { background: var(--affordance-disabled); color: var(--text-disabled); cursor: default; }
+:is(.doan-button, .doan-icon-button):not([data-ui-variant="prominent"], [data-ui-variant="subtle"], [data-ui-variant="panel"], [data-ui-variant="accent"]):is(:disabled, [data-disabled]) { background: transparent; }
+
+/* aria-disabled controls stay focusable (a reason tooltip, a busy action) and show the arrow. A screen draws their
+   look itself, since a busy one keeps its fill. */
+:is(.doan-button, .doan-icon-button)[aria-disabled="true"] { cursor: default; }
+
+:is(.doan-button, .doan-icon-button, .doan-checkbox, .doan-chip):focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+
+/* Forced colours remove fills; an inset edge preserves size and leaves the keyboard ring intact. */
+@media (forced-colors: active) {
+  .doan-button:not(:focus-visible) { outline: 1px solid ButtonText; outline-offset: -1px; }
+}
+
+/* Nested corners: the track's radius is the item radius plus the inset. */
+.doan-toggle-group {
+  display: flex;
+  padding: var(--space-half);
+  border-radius: var(--radius-chip);
+  background: var(--affordance-backdrop-hover);
+}
+.doan-toggle-group .doan-icon-button[aria-pressed="false"]:not(:disabled) { color: var(--text-subtle); }
+/* Specificity must beat the chrome :active rule (0,5,0), so hovering or pressing the raised item keeps its fill. */
+.doan-toggle-group[role="group"] .doan-icon-button[data-ui-placement="chrome"][aria-pressed="true"]:not(:disabled) { background: var(--surface-panel); box-shadow: var(--shadow-panel); color: var(--text-standard); }
+
+/* The 1px border is always reserved, so focus and errors recolour it without moving text. The edge, not an
+   outline, shows focus. */
+:is(.doan-input, .doan-textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--size-control);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: var(--surface-inset);
+  color: var(--text-standard);
+  font-family: inherit;
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line-height);
+  letter-spacing: var(--type-body-letter-spacing);
+  transition: border-color var(--time-state) var(--ease-state);
+}
+/* The block padding centres one line of body text inside the control height. */
+.doan-input { padding: calc((var(--size-control) - var(--type-body-line-height) - 2px) / 2) var(--space-control-inset); }
+.doan-input[data-ui-size="sm"] {
+  min-height: var(--size-control-sm);
+  padding-block: calc((var(--size-control-sm) - var(--type-body-sm-line-height) - 2px) / 2);
+  font-size: var(--type-body-sm-size);
+  line-height: var(--type-body-sm-line-height);
+  letter-spacing: var(--type-body-sm-letter-spacing);
+}
+.doan-textarea { min-height: 96px; padding: var(--space-control-inset); resize: vertical; }
+:is(.doan-input, .doan-textarea)::placeholder { color: var(--text-metadata); }
+:is(.doan-input, .doan-textarea):focus { border-color: var(--border-prominent); outline: none; }
+:is(.doan-input, .doan-textarea)[aria-invalid="true"] { border-color: var(--border-danger); }
+:is(.doan-input, .doan-textarea):disabled { background: var(--affordance-disabled); color: var(--text-disabled); cursor: default; }
+/* Trailing label option: the field wraps a bare text control and a label, so the label takes its own width and typed text
+   never runs under it. No label element, no space reserved. */
+.doan-input[data-ui-trailing] { display: flex; align-items: center; padding-block: 0; }
+.doan-input[data-ui-trailing]:focus-within { border-color: var(--border-prominent); }
+.doan-input-control { flex: 1; min-width: 0; height: calc(var(--size-control) - 2px); padding: 0; border: 0; background: transparent; color: inherit; font: inherit; letter-spacing: inherit; outline: none; text-overflow: ellipsis; }
+.doan-input-control::placeholder { color: var(--text-metadata); }
+.doan-input-control::-webkit-search-cancel-button { appearance: none; }
+.doan-input-label { flex: none; margin-inline-start: var(--space-2); color: var(--text-subtle); font-size: var(--type-caption-size); line-height: var(--type-caption-line-height); letter-spacing: var(--type-caption-letter-spacing); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* The checkbox is drawn with borders only: the renderer's content security policy blocks images and data: URLs. */
+.doan-checkbox {
+  appearance: none;
+  display: inline-grid;
+  flex-shrink: 0;
+  place-content: center;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 1px solid var(--border-prominent);
+  border-radius: var(--radius-inline);
+  background: var(--surface-panel);
+  color: var(--text-on-prominent);
+  cursor: pointer;
+}
+.doan-checkbox:is(:checked, :indeterminate, [data-state="checked"]) { border-color: var(--affordance-prominent); background: var(--affordance-prominent); }
+/* The tick is a rotated box's corner whose 5×10 size excludes the 2px strokes, so border-box must not shrink it. */
+.doan-checkbox:is(:checked, [data-state="checked"])::before {
+  content: "";
+  box-sizing: content-box;
+  width: 5px;
+  height: 10px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+.doan-checkbox:indeterminate::before { content: ""; width: 10px; height: 2px; background: currentColor; }
+.doan-checkbox:is(:disabled, [data-disabled]) { border-color: var(--affordance-disabled); background: var(--affordance-disabled); color: var(--text-disabled); cursor: default; }
+
+/* A button[role="switch"] with aria-checked as its state; the thumb is ::before. The 36×20 track and 14px thumb
+   are the switch's own sizes, not the icon scale. */
+.doan-switch[role="switch"] {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  box-sizing: border-box;
+  width: 36px;
+  height: 20px;
+  padding: 2px;
+  border: 1px solid var(--border-standard);
+  border-radius: var(--radius-pill);
+  background: var(--affordance-subtle-hover);
+  cursor: pointer;
+  transition: background-color var(--time-state) var(--ease-state), border-color var(--time-state) var(--ease-state);
+}
+.doan-switch[role="switch"]::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-pill);
+  background: var(--text-on-prominent);
+  box-shadow: var(--shadow-xs);
+  transition: transform var(--time-settle) var(--ease-settle);
+}
+.doan-switch[role="switch"][aria-checked="true"] { border-color: var(--affordance-prominent); background: var(--affordance-prominent); }
+/* 36 less the 1px borders, the 2px padding and the 14px thumb. */
+.doan-switch[role="switch"][aria-checked="true"]::before { transform: translateX(16px); }
+/* Disabled keeps the thumb in place, so the choice stays visible. */
+.doan-switch[role="switch"]:disabled { border-color: transparent; background: var(--affordance-disabled); cursor: default; }
+.doan-switch[role="switch"]:disabled::before { background: var(--surface-panel); box-shadow: none; }
+.doan-switch[role="switch"]:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+
+/* Key hints and chips sit inside a line of text, so they wrap with it instead of widening it. */
+.doan-kbd {
+  display: inline-flex;
+  align-items: center;
+  max-inline-size: 100%;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--surface-inset);
+  color: var(--text-subtle);
+  font-family: inherit;
+  font-size: var(--type-body-sm-size);
+  line-height: var(--type-body-sm-line-height);
+  letter-spacing: var(--type-body-sm-letter-spacing);
+  overflow-wrap: anywhere;
+}
+/* One line cut with an ellipsis: the text goes in a span. An optional <i> swatch leads it. */
+.doan-code {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  max-width: 100%;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-inline);
+  background: var(--surface-inset);
+  color: var(--text-standard);
+  font-family: inherit;
+  font-size: var(--type-body-sm-size);
+  line-height: var(--type-body-sm-line-height);
+  letter-spacing: var(--type-body-sm-letter-spacing);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.doan-code > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.doan-code > i { flex: none; width: var(--size-icon-xs); height: var(--size-icon-xs); }
+/* On a dark material, a 16% fill of the parent's ink, with its ink for the key and no ring. sm matches the
+   in-button key, so a tooltip stays 24 high. */
+.doan-kbd[data-ui-variant="on-prominent"] {
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  color: inherit;
+  box-shadow: none;
+}
+.doan-kbd[data-ui-size="sm"] {
+  padding: 0 var(--space-1h);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line-height);
+  letter-spacing: var(--type-caption-letter-spacing);
+}
+.doan-tooltip.has-key {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+/* A chip hugs its line, so its inset is tighter than a control's. */
+.doan-chip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 256px;
+  padding-inline: var(--space-chip-inset);
+  padding-block: 2px;
+  border: 0;
+  border-radius: var(--radius-chip);
+  background: var(--affordance-subtle);
+  color: var(--text-standard);
+  font: inherit;
+  font-size: var(--type-caption-size);
+  line-height: 1.35;
+  letter-spacing: var(--type-caption-letter-spacing);
+  vertical-align: baseline;
+}
+button.doan-chip { cursor: pointer; }
+/* Keyboard focus adds no fill: it shows the ring alone, as on other controls. */
+button.doan-chip:is(:hover, [data-state="open"]) { background: var(--affordance-subtle-hover); }
+/* Read-only branch badges are spans, so they get no button hover or tab stop. */
+.doan-chip[data-ui-variant="translucent"] {
+  background: var(--affordance-backdrop-hover);
+  color: var(--text-subtle);
+}
+
+.doan-spinner {
+  display: inline-block;
+  flex-shrink: 0;
+  width: var(--size-icon);
+  height: var(--size-icon);
+  border: 2px solid var(--border-standard);
+  border-top-color: var(--text-standard);
+  border-radius: var(--radius-pill);
+  animation: doan-spin 1s linear infinite;
+}
+@keyframes doan-spin { to { transform: rotate(360deg); } }
+/* A spinner inside a button takes the button's ink, so it stays visible on every fill, the disabled grey included. */
+:is(.doan-button, .doan-icon-button) > .doan-spinner { width: var(--size-icon-sm); height: var(--size-icon-sm); border-color: color-mix(in srgb, currentColor 30%, transparent); border-top-color: currentColor; }
+
+/* Reduced motion keeps every state change and drops movement; the stopped spinner stays as a still mark. */
+@media (prefers-reduced-motion: reduce) {
+  :is(.doan-button, .doan-icon-button, .doan-input, .doan-textarea) { transition: none; }
+  .doan-spinner { animation: none; }
+  .doan-switch[role="switch"], .doan-switch[role="switch"]::before { transition: none; }
+}
+/* Surfaces are opt-in doan- classes; open and close follow Radix data-state and native dialog [open]. */
+
+/* The shadow's hairline ring draws the panel's edge. A screen's body panel is not a .doan-panel and has no shadow. */
+.doan-panel {
+  overflow: hidden;
+  border-radius: var(--radius-container);
+  background: var(--surface-panel);
+  box-shadow: var(--shadow-panel);
+}
+
+/* The opaque popover fill keeps text readable where glass is unavailable. The transparent border keeps its 1px in
+   the nested-corner arithmetic while the shadow draws the edge. */
+.doan-floating {
+  color: var(--text-standard);
+  background: var(--surface-popover);
+  border: 1px solid transparent;
+  border-radius: var(--radius-container);
+  box-shadow: var(--shadow-panel);
+  padding: var(--space-1);
+}
+/* Radix copies this z-index onto its portal wrapper; without it menus paint under the Overview (`.ov`, z-index 1)
+   and open unseen. */
+[data-radix-popper-content-wrapper] > .doan-floating { z-index: 50; }
+/* A short action list takes the compact corner and inset so it does not look heavier than its rows. */
+.doan-floating[data-ui-size="compact"] { border-radius: var(--radius-row); padding: var(--space-half); }
+@media (prefers-reduced-transparency: no-preference) and (not (forced-colors: active)) {
+  @supports (backdrop-filter: blur(1px)) {
+    .doan-floating { background: var(--surface-elevated-glass); backdrop-filter: blur(var(--blur-sm)); }
+  }
+}
+/* Forced colours drop shadows, so the surface needs a real edge. */
+@media (forced-colors: active) {
+  .doan-floating { border-color: CanvasText; }
+}
+
+/* The list scrolls inside the room Radix reports, never past the window. */
+.doan-menu {
+  overflow-y: auto;
+  max-height: min(384px, var(--radix-popper-available-height, 384px));
+  min-width: 184px;
+  max-width: min(320px, calc(100vw - var(--space-4)));
+}
+
+/* A row's corner is max(0, surface radius − inset − border), which keeps it concentric with the surface. */
+.doan-menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-row-gap);
+  min-height: var(--size-control-sm);
+  padding: var(--space-1h) var(--space-3);
+  border-radius: max(0px, calc(var(--radius-container) - var(--space-1) - 1px));
+  font-size: var(--type-body-sm-size);
+  line-height: var(--type-body-sm-line-height);
+  letter-spacing: var(--type-body-sm-letter-spacing);
+  color: var(--text-standard);
+  white-space: nowrap;
+  cursor: default;
+  user-select: none;
+  outline: none;
+}
+.doan-floating[data-ui-size="compact"] .doan-menu-item { padding: var(--space-1) var(--space-2); border-radius: max(0px, calc(var(--radius-row) - var(--space-half) - 1px)); }
+.doan-menu-item .check { flex: none; width: 12px; color: var(--text-standard); }
+.doan-menu-item .sub { min-width: 0; overflow: hidden; color: var(--text-metadata); text-overflow: ellipsis; }
+.doan-menu-head { padding: var(--space-2) var(--space-3) var(--space-1); color: var(--text-metadata); font-size: var(--type-caption-size); line-height: var(--type-caption-line-height); letter-spacing: var(--type-caption-letter-spacing); }
+.doan-menu-sep { height: 1px; margin: var(--space-1) var(--space-3); background: var(--border-standard); }
+@media (forced-colors: active) {
+  .doan-menu-sep { border-block-start: 1px solid CanvasText; }
+  /* An SVG keeps an authored colour under forced colours (preserve-parent-color); !important outranks screens' icon inks. */
+  .doan-menu-item svg { color: inherit !important; }
+  .doan-menu-item:is([data-disabled], [aria-disabled="true"]) { color: GrayText !important; }
+}
+
+/* A disabled row keeps its place. The keyboard ring is drawn inward because the scrolling list would clip it. */
+.doan-menu-item:is([data-highlighted], [data-state="open"]) { background: var(--affordance-floating-hover); }
+/* A listbox row has no data-highlighted: it fills on focus (which hover moves once focus is in the list), or on hover
+   only while focus is outside the list, so one row at a time is filled. */
+.doan-menu-item[role="option"][tabindex]:focus,
+[role="listbox"]:not(:has(:focus)) > .doan-menu-item[role="option"][tabindex]:hover,
+[role="listbox"]:not(:has(:focus)) > [role="group"] > .doan-menu-item[role="option"][tabindex]:hover { background: var(--affordance-floating-hover); }
+.doan-menu-item[data-disabled], .doan-menu-item[data-disabled] .sub { color: var(--text-disabled); }
+.doan-menu-item:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; }
+
+/* Set inline on each tree row and guide; 0 when unset. */
+:root { --tree-depth: 0; --tree-level: 0; }
+/* --tree-depth indents a row so a child's icon starts under its parent's name; --tree-level places each ancestor
+   guide. A row fills on focus, or on hover only while the tree has no focus. */
+.doan-menu[data-ui-variant="tree"] .doan-menu-item { position: relative; gap: var(--space-2); padding-inline-start: calc(var(--space-3) + var(--tree-depth) * (var(--size-icon) + var(--space-2))); }
+.doan-menu[data-ui-variant="tree"] .doan-menu-item > svg { flex: none; width: var(--size-icon); height: var(--size-icon); color: var(--text-metadata); }
+.doan-menu[data-ui-variant="tree"] .doan-menu-item > .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.doan-menu[data-ui-variant="tree"] .doan-menu-item[aria-selected="true"] { background: var(--affordance-backdrop-pressed); }
+.doan-menu[data-ui-variant="tree"] .doan-menu-item[aria-selected="true"] > svg { color: var(--text-standard); }
+.doan-menu[data-ui-variant="tree"] .doan-menu-item[role="treeitem"]:focus:not([aria-selected="true"]),
+.doan-menu[data-ui-variant="tree"] [role="tree"]:not(:has(:focus)) > .doan-menu-item[role="treeitem"]:hover:not([aria-selected="true"]) { background: var(--affordance-floating-hover); }
+.doan-menu[data-ui-variant="tree"] .guide { position: absolute; top: 0; bottom: 0; left: calc(var(--space-3) + var(--tree-level) * (var(--size-icon) + var(--space-2)) + var(--size-icon) / 2); width: 1px; transform: translateX(-50%); background: var(--border-standard); pointer-events: none; }
+
+.doan-popover { width: 320px; padding: var(--space-3); }
+.doan-popover[data-ui-size="compact"] { width: 224px; }
+
+.doan-toast {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: min(384px, calc(100vw - 2 * var(--space-4)));
+  padding: var(--space-3);
+  overflow-wrap: anywhere;
+}
+.doan-toast .msg { flex: 1; min-width: 0; font-size: var(--type-body-sm-size); line-height: var(--type-body-sm-line-height); letter-spacing: var(--type-body-sm-letter-spacing); }
+
+/* A label takes no clicks: Radix keeps a closing tooltip mounted until its fade ends, often over the control
+   next to its trigger. */
+.doan-tooltip {
+  width: fit-content;
+  max-width: min(384px, calc(100vw - 2 * var(--space-4)));
+  padding: var(--space-1) var(--space-2);
+  border-radius: calc((var(--type-caption-line-height) + 2 * var(--space-1)) / 2);
+  background: var(--affordance-prominent);
+  box-shadow: var(--shadow-sm);
+  color: var(--text-on-prominent);
+  font-size: var(--type-caption-size);
+  font-weight: var(--type-weight-regular);
+  line-height: var(--type-caption-line-height);
+  letter-spacing: var(--type-caption-letter-spacing);
+  overflow-wrap: anywhere;
+  transform-origin: var(--radix-tooltip-content-transform-origin);
+  pointer-events: none;
+}
+/* The Radix wrapper box is the capsule's size and would take the press meant for the control under it. */
+[data-radix-popper-content-wrapper]:has(> .doan-tooltip) { pointer-events: none; }
+/* Drawn by its fill alone; an inset outline keeps its measured size. */
+@media (forced-colors: active) {
+  .doan-tooltip { outline: 1px solid CanvasText; outline-offset: -1px; }
+}
+
+/* A compact dialog is centred; larger ones hang 128px from the top, so the title stays put while content grows. */
+.doan-dialog {
+  inset: 128px 0 auto;
+  width: min(640px, calc(100% - 2 * var(--space-4)));
+  max-width: none;
+  max-height: calc(100dvh - 128px - var(--space-4));
+  margin: 0 auto;
+  padding: var(--space-8);
+  overflow: auto;
+  overscroll-behavior: none;
+  border: 1px solid var(--border-standard);
+  border-radius: var(--radius-panel);
+  background: var(--surface-popover);
+  box-shadow: var(--shadow-sm);
+  color: var(--text-standard);
+  overflow-wrap: anywhere;
+}
+.doan-dialog[open] { display: flex; flex-direction: column; gap: var(--space-4); }
+.doan-dialog[data-ui-size="compact"] { inset: 0; width: min(400px, calc(100% - 2 * var(--space-4))); max-height: calc(100dvh - 2 * var(--space-4)); margin: auto; }
+.doan-dialog[data-ui-size="wide"] { width: min(880px, calc(100% - 2 * var(--space-4))); }
+.doan-dialog[data-ui-size="expanded"] { width: min(1152px, calc(100% - 2 * var(--space-4))); height: calc(100dvh - 128px - var(--space-4)); }
+/* In a narrow window the 32px inset would leave too little room for content. */
+@media (max-width: 480px) {
+  .doan-dialog { padding: var(--space-4); }
+}
+.doan-dialog::backdrop { background: var(--bg-scrim); }
+/* Search presentation: the panel radius plus 4px keeps rows inset by 12px concentric. Two classes beat the
+   narrow-window padding above. */
+.doan-dialog[data-ui-presentation="search"] { padding: var(--space-3); border-radius: calc(var(--radius-panel) + var(--space-1)); background: var(--surface-panel); corner-shape: squircle; }
+.doan-dialog[data-ui-presentation="search"][open] { gap: 0; }
+/* There is no Close button; Cancel and Escape close every doan dialog. */
+.doan-dialog-header { display: flex; align-items: start; justify-content: space-between; gap: var(--space-4); }
+.doan-dialog-heading { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; overflow-wrap: anywhere; }
+.doan-dialog-title { font-size: var(--type-label-size); font-weight: var(--type-weight-medium); line-height: var(--type-label-line-height); letter-spacing: var(--type-label-letter-spacing); }
+.doan-dialog-description { color: var(--text-subtle); font-size: var(--type-body-sm-size); line-height: var(--type-body-sm-line-height); letter-spacing: var(--type-body-sm-letter-spacing); }
+/* Cancel comes first, the completing action last. The padding and negative margin leave the focus ring room in a
+   scrolling dialog; `safe` keeps an action wider than the row from overflowing the start. */
+.doan-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: safe end;
+  gap: var(--space-3);
+  margin: calc(-1 * var(--space-1));
+  padding: var(--space-1);
+}
+
+/* Every notice shares one style; only the tone (text colour) and the surface (inset or doan-panel) differ.
+   Each leads with an icon on its first line. */
+.doan-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1h);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-row);
+  background: var(--surface-inset);
+  color: var(--text-standard);
+  font-size: var(--type-body-sm-size);
+  line-height: var(--type-body-sm-line-height);
+  letter-spacing: var(--type-body-sm-letter-spacing);
+  overflow-wrap: anywhere;
+}
+/* Code chips, links and buttons inside keep their own ink. */
+.doan-notice.warning { color: var(--text-warning); }
+.doan-notice.error { color: var(--text-danger); }
+.doan-notice.ok { color: var(--text-success); }
+.doan-alert-icon { flex: none; margin-block: calc((var(--type-body-sm-line-height) - var(--size-icon)) / 2); }
+/* Negative margins let a sm button reach into the padding, so a one-line notice keeps its height. */
+.doan-notice > :is(.doan-button, :has(> .doan-button)) { flex: none; align-self: center; margin-block: calc((var(--type-body-sm-line-height) - var(--size-control-sm)) / 2); }
+/* Two or more actions stack on their own row, where those negative margins would eat the bottom padding. */
+.doan-notice.stacked { flex-wrap: wrap; row-gap: var(--space-2); }
+.doan-notice.stacked > :has(> .doan-button) { flex-basis: 100%; justify-content: flex-end; margin-block: 0; }
+/* On a backdrop that is not plain white, the notice takes the panel surface and doan-panel's shadow. */
+.doan-notice.doan-panel { background: var(--surface-panel); }
+/* An outline changes no size. A notice focused from code needs its own ring, which the edge would otherwise replace. */
+@media (forced-colors: active) {
+  .doan-notice.doan-panel { outline: 1px solid CanvasText; outline-offset: -1px; }
+  .doan-notice.doan-panel:focus-visible { outline: 2px solid Highlight; outline-offset: -2px; }
+}
+
+/* The group is the rows' query container: a narrow group puts a button control under its title, a switch stays beside it. */
+.doan-settings-group {
+  container-type: inline-size;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border-standard);
+  border-radius: var(--radius-container);
+}
+.doan-settings-group > * + * { border-block-start: 1px solid var(--border-standard); }
+.doan-preference-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  /* No row gap: a line under the row (a notice, a helper) sets its own distance. */
+  gap: 0 var(--space-4);
+  min-width: 0;
+  padding: var(--space-3) 0;
+}
+.doan-preference-row-content {
+  display: grid;
+  gap: var(--space-half);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.doan-preference-row-label {
+  color: var(--text-standard);
+  font-size: var(--type-body-sm-size);
+  line-height: var(--type-body-sm-line-height);
+  letter-spacing: var(--type-body-sm-letter-spacing);
+  font-weight: var(--type-weight-medium);
+}
+label.doan-preference-row-label { cursor: pointer; }
+.doan-preference-row-description {
+  color: var(--text-subtle);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line-height);
+  letter-spacing: var(--type-caption-letter-spacing);
+}
+.doan-preference-row-trailing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  min-width: 0;
+  max-width: 100%;
+}
+.doan-preference-row[data-disabled] :is(.doan-preference-row-label, .doan-preference-row-description) { color: var(--text-disabled); }
+@container (max-width: 24rem) {
+  .doan-preference-row-trailing:has(button:not([role="switch"])) { grid-column: 1 / -1; justify-content: flex-start; }
+}
+
+/* Native scrolling (no Radix ScrollArea). The thumb shows on hover or :focus-visible, not :focus-within (dialogs always
+   hold focus); menus count item focus only, since Radix focuses the menu itself, which Chromium marks focus-visible. */
+.doan-scroll { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+.doan-scroll:is(:hover, :focus-visible, :has(:focus-visible)) { scrollbar-color: var(--scrollbar-thumb-quiet) transparent; }
+/* ::-webkit-scrollbar parts inset the tracks from the corners; scrollbar-width or scrollbar-color would disable them. */
+.doan-menu::-webkit-scrollbar { width: var(--space-2); height: var(--space-2); }
+/* Electron 45 did not repaint a thumb matched only by a new :hover::-webkit-scrollbar-thumb rule, so the menu passes
+   the colour as an inherited property. */
+:root { --menu-scrollbar-thumb: transparent; }
+.doan-menu:is(:hover, :has(:focus-visible)) { --menu-scrollbar-thumb: var(--scrollbar-thumb-quiet); }
+.doan-menu::-webkit-scrollbar-thumb { border-radius: var(--radius-pill); background: var(--menu-scrollbar-thumb); }
+.doan-menu::-webkit-scrollbar-corner { background: transparent; }
+.doan-menu::-webkit-scrollbar-track { margin: var(--radius-container); }
+.doan-menu[data-ui-size="compact"]::-webkit-scrollbar-track { margin: var(--radius-row); }
+
+
+/* Tooltips that wait for their delay animate; instant ones do not, so moving along a toolbar never replays.
+   Radix keeps a closing tooltip mounted until its animation ends. */
+.doan-tooltip[data-state="delayed-open"] { animation: doan-tooltip-in var(--time-state) var(--ease-settle); }
+.doan-tooltip[data-state="closed"] { animation: doan-tooltip-out var(--time-fast) var(--ease-state) forwards; }
+@keyframes doan-tooltip-in { from { opacity: 0; transform: translateY(2px) scale(0.97); filter: blur(2px); } }
+@keyframes doan-tooltip-out { to { opacity: 0; transform: translateY(2px) scale(0.97); filter: blur(2px); } }
+
+/* The discrete display and overlay transitions keep a closing modal painted in the top layer until it fades. */
+.doan-dialog,
+.doan-dialog::backdrop {
+  transition:
+    opacity var(--time-fast) var(--ease-enter),
+    transform var(--time-fast) var(--ease-enter),
+    display var(--time-fast) allow-discrete,
+    overlay var(--time-fast) allow-discrete;
+}
+.doan-dialog[open],
+.doan-dialog[open]::backdrop { transition-duration: var(--time-settle); }
+.doan-dialog:not([open]) { opacity: 0; transform: translateY(var(--space-1)); }
+.doan-dialog:not([open])::backdrop { opacity: 0; }
+@starting-style {
+  .doan-dialog[open] { opacity: 0; transform: translateY(var(--space-3)); }
+  .doan-dialog[open]::backdrop { opacity: 0; }
+}
+
+/* Reduced motion keeps the fades, which carry open and closed state, and drops movement, scale and blur. */
+@media (prefers-reduced-motion: reduce) {
+  .doan-dialog,
+  .doan-dialog::backdrop {
+    transition:
+      opacity var(--time-fast) var(--ease-enter),
+      display var(--time-fast) allow-discrete,
+      overlay var(--time-fast) allow-discrete;
+  }
+  .doan-dialog:not([open]) { transform: none; }
+  @starting-style {
+    .doan-dialog[open] { transform: none; }
+  }
+  .doan-tooltip[data-state="delayed-open"] { animation-name: doan-fade-in; }
+  .doan-tooltip[data-state="closed"] { animation-name: doan-fade-out; }
+}
+@keyframes doan-fade-in { from { opacity: 0; } }
+@keyframes doan-fade-out { to { opacity: 0; } }
