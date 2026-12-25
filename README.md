@@ -278,9 +278,14 @@ on its own while tuning, `./scripts/inference/serve.sh` starts it in a container
 Without a model the stack still runs: Local is unavailable and the app says so, while Claude, ChatGPT
 and Gemini work on each person's own key.
 
+### Use a model server that is already on this box
+
+Set `SHARED_MODEL`, `SHARED_MODEL_NETWORK` and `LOCAL_MODEL` in `.env` (the example is in `.env.example`)
+and run `./scripts/up.sh`. One small forwarder joins that server's network and nothing else of ours does.
+
 ## Point it at the model
 
-Composer row, the model chip ("Qwen3 4B"), Inference box address. Default
+Composer row, the model chip ("Local"), Inference box address. Default
 `http://localhost:8080`, which is llama.cpp's server. The address is saved in the room, so
 everyone in it uses the same box. The box must send CORS headers for the app's origin.
 

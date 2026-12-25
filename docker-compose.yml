@@ -68,6 +68,7 @@ services:
       DATA_DIR: /data
       BOARD_URL: http://board:8092
       INFERENCE_URL: http://inference:8080
+      LOCAL_MODEL: ${LOCAL_MODEL:-Qwen3 4B}
       GATEWAY_URL: http://gateway:8093
       GATEWAY_TOKEN: ${GATEWAY_TOKEN:?set GATEWAY_TOKEN in .env}
       AUTH_URL: http://auth:8094
@@ -248,6 +249,31 @@ services:
           memory: ${INFERENCE_MEMORY:-6g}
           cpus: "${INFERENCE_CPUS:-6}"
 
+  # Local, on a model server somebody already runs on this box. Only this forwarder joins that server's
+  # network, so our services and theirs never see each other's names.
+  collabboard-model:
+    <<: *defaults
+    container_name: ${COLLABBOARD_PROJECT:-collabboard}-model
+    profiles: ["shared-model"]
+    image: alpine/socat
+    command: ["TCP-LISTEN:8080,fork,reuseaddr", "TCP:${SHARED_MODEL:-}"]
+    cap_drop: [ALL]
+    networks:
+      collabboard:
+        aliases: [inference]
+      shared-model:
+    healthcheck:
+      test: ["CMD-SHELL", "netstat -ltn | grep -q ':8080 '"]
+      interval: 30s
+      timeout: 4s
+      retries: 3
+      start_period: 5s
+    deploy:
+      resources:
+        limits:
+          memory: 64m
+          cpus: "0.25"
+
   # The only way in from outside. Nothing else is reachable off this box.
   cloudflared:
     <<: *defaults
@@ -278,3 +304,6 @@ networks:
   collabboard:
     name: ${COLLABBOARD_PROJECT:-collabboard}_net
     driver: bridge
+  shared-model:
+    name: ${SHARED_MODEL_NETWORK:-shared-model-not-set}
+    external: true

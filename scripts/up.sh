@@ -49,6 +49,13 @@ export INFERENCE_PORT="$((BASE + 5))"
 export AUTH_PORT="$((BASE + 6))"
 export SPEECH_PORT="$((BASE + 7))"
 
+PROFILES=()
+if [ -n "${SHARED_MODEL:-}" ]; then
+  echo "Local uses ${LOCAL_MODEL:-the model} on ${SHARED_MODEL}."
+  WITH_AI="no"
+  PROFILES+=(--profile shared-model)
+fi
+
 # Docker would create a missing model file as a directory, and the container would restart forever.
 if [ "$WITH_AI" = "auto" ] && [ ! -f "${MODEL_FILE:-./models/qwen3-4b-instruct-q4_k_m.gguf}" ]; then
   echo "No model file, so starting without Local. The keyed providers still work."
@@ -56,7 +63,6 @@ if [ "$WITH_AI" = "auto" ] && [ ! -f "${MODEL_FILE:-./models/qwen3-4b-instruct-q
 fi
 
 FILES=(-f docker-compose.yml)
-PROFILES=()
 
 if [ "$WITH_AI" != "no" ]; then
   if [ "$WITH_GPU" = "auto" ] && docker info --format '{{json .Runtimes}}' 2>/dev/null | grep -q nvidia; then

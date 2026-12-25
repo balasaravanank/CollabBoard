@@ -25,9 +25,9 @@ if [ "$WIPE" = "yes" ]; then
     echo "Not wiping."
     exit 1
   fi
-  docker compose -f docker-compose.yml --profile ai --profile tunnel down --volumes --remove-orphans
+  docker compose -f docker-compose.yml --profile ai --profile shared-model --profile tunnel down --volumes --remove-orphans
   echo "Stopped and removed ${PROJECT} containers, network and volume."
 else
-  docker compose -f docker-compose.yml --profile ai --profile tunnel down --remove-orphans
+  docker compose -f docker-compose.yml --profile ai --profile shared-model --profile tunnel down --remove-orphans
   echo "Stopped ${PROJECT}. Data kept in the ${PROJECT}_room-data volume."
 fi

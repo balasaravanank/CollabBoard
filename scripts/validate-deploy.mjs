@@ -38,7 +38,8 @@ for (const [name, service] of Object.entries(services)) {
   check(service.logging?.options?.["max-size"], `${label} caps each log file`);
   check(Boolean(service.healthcheck?.test), `${label} has a health check`);
   check(Boolean(service.deploy?.resources?.limits?.memory), `${label} has a memory cap`);
-  check((service.networks ?? []).includes("collabboard"), `${label} is on our own network`);
+  const networks = service.networks ?? [];
+  check((Array.isArray(networks) ? networks : Object.keys(networks)).includes("collabboard"), `${label} is on our own network`);
   check(service.restart === "unless-stopped", `${label} restarts unless stopped`);
   check(service.network_mode !== "host", `${label} does not use host networking`);
   check(service.privileged !== true, `${label} is not privileged`);
