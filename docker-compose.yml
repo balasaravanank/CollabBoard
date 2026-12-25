@@ -30,8 +30,8 @@ x-node: &node
   build:
     context: .
     dockerfile: services/Dockerfile
+  # No no-new-privileges here: Docker installed through snap cannot start a container that has it.
   cap_drop: [ALL]
-  security_opt: ["no-new-privileges:true"]
 
 services:
   web:
